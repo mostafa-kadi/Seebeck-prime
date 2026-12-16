@@ -2,7 +2,7 @@
 
 **Seebeck Prime** is an open-source, reproducible scientific analysis platform designed for thermoelectric materials research. It automates the calculation of transport properties, performs rigorous analytical and statistical error propagation, provides advanced interactive plotting, and models electronic and thermal transport mechanisms.
 
-> **Project status:** Seebeck Prime has not yet been published or uploaded to a public repository. All test results quoted in this document were verified **locally** (Windows, Python 3.14.2, 2026-12-14). A cross-platform GitHub Actions workflow (`.github/workflows/tests.yml`) is prepared for future use but **has never executed** — remote CI validation is pending the project's initial publication. Repository/PyPI links mentioned below describe the intended publication targets, not currently live services.
+> **Project status:** The public source repository is available at [github.com/mostafa-kadi/Seebeck-prime](https://github.com/mostafa-kadi/Seebeck-prime); the package is **not** published on PyPI (install from the repository or a release archive). All test results quoted in this document were verified **locally** (Windows, Python 3.14.2 in-tree and Python 3.12.10 from the extracted source distribution, 2026-12-16). A cross-platform GitHub Actions workflow (`.github/workflows/tests.yml`) runs on Ubuntu and Windows — see the repository's Actions tab for current per-run results.
 
 ![Seebeck Prime main window with the example dataset loaded](docs/assets/seebeck_prime_gui.png)
 
@@ -23,7 +23,7 @@ For architecture decisions, verified migration tasks, physical equations, and pu
 4. **[Scientific Equation Audit (`docs/SCIENTIFIC_EQUATION_AUDIT.md`)](docs/SCIENTIFIC_EQUATION_AUDIT.md)**
    Equation-by-equation verification of the physical models, dimensional analysis, unit-conversion audit, independent numerical verification, identified errors with severities, and the corrections implemented.
 5. **[Comprehensive Scientific Validation Package (`validation/README.md`)](validation/README.md)**
-   Evidence: the equation registry (E-01…E-62) with per-equation status (31 numerically verified, 23 numerically verified but physically conditional, 5 experimentally benchmarked within a defined scope, 3 not yet validated), 31 recorded independent-reference comparisons, the full suite (**896 passed, 6 skipped, 0 failed** in-tree on Python 3.14.2 (Windows, 2026-12-14) and from the extracted source distribution in a Python 3.12.10 environment; every skip reasoned), 126 passed, 6 skipped inside `tests/experimental_benchmarks/`, the published-material benchmark landscape, and an explicit statement of what remains unverified. Numerical verification is not experimental validation; read `validation/SCIENTIFIC_VALIDATION_LIMITATIONS.md` first.
+   Evidence: the equation registry (E-01…E-62) with per-equation status (31 numerically verified, 23 numerically verified but physically conditional, 5 experimentally benchmarked within a defined scope, 3 not yet validated), 31 recorded independent-reference comparisons, the full suite (**907 collected, 901 passed, 6 skipped, 0 failed** in-tree on Python 3.14.2 (Windows, 2026-12-16) and from the extracted source distribution in a Python 3.12.10 environment, plus 32/32 installed-wheel smoke checks; every skip reasoned), 126 passed, 6 skipped inside `tests/experimental_benchmarks/`, the published-material benchmark landscape, and an explicit statement of what remains unverified. Numerical verification is not experimental validation; read `validation/SCIENTIFIC_VALIDATION_LIMITATIONS.md` first.
 
 ---
 
@@ -48,7 +48,7 @@ For architecture decisions, verified migration tasks, physical equations, and pu
 ## Getting Started
 
 ### Prerequisites & Installation
-See [`docs/SUPPORTED_PYTHON.md`](docs/SUPPORTED_PYTHON.md) for the verified Python-version status. In short: **Python 3.12 or 3.13** are the officially supported versions (full suite verified locally on Python 3.14.2 on Windows, 2026-12-14; the prepared CI workflow targets 3.12/3.13 — plus non-gating 3.14 compatibility — on Ubuntu and Windows once the project is published). Step-by-step setup is in [`docs/installation.md`](docs/installation.md); first-run workflow in [`docs/user_guide.md`](docs/user_guide.md); evidence summary in [`docs/validation.md`](docs/validation.md); consolidated limitations in [`docs/limitations.md`](docs/limitations.md).
+See [`docs/SUPPORTED_PYTHON.md`](docs/SUPPORTED_PYTHON.md) for the verified Python-version status. In short: **Python 3.12 or 3.13** are the officially supported versions (full suite verified locally on Python 3.14.2 on Windows and on Python 3.12.10 from the extracted source distribution, 2026-12-16; the CI workflow runs 3.12/3.13 — plus non-gating 3.14 compatibility — on Ubuntu and Windows). Step-by-step setup is in [`docs/installation.md`](docs/installation.md); first-run workflow in [`docs/user_guide.md`](docs/user_guide.md); evidence summary in [`docs/validation.md`](docs/validation.md); consolidated limitations in [`docs/limitations.md`](docs/limitations.md).
 
 **Option A — install the wheel (recommended, once published to PyPI):**
 ```bash
@@ -229,7 +229,7 @@ Honesty boundaries, stated up front (full detail in the validation package):
 - The golden-output regression baseline is a self-generated snapshot, **not** scientific validation.
 - **Kappa-tool file import assumes its dialog units** (α in mm²/s, Cp in J/g·K): a laser-flash file in other α/Cp units must be converted beforehand (see [`docs/limitations.md`](docs/limitations.md)).
 - **Unlabeled temperatures** in legacy instrument files fall back to a magnitude heuristic with an explicit warning; label the column `(K)` or `(°C)` to make interpretation exact.
-- **Unverified yet:** GitHub Actions has never executed and Ubuntu has never run (local Windows evidence only); native-desktop GUI behaviour is pending manual verification; the local Python 3.13.9 environment's PyQt6 DLL cannot load, so GUI evidence there is absent (disclosed, not counted as passed).
+- **Not yet verified:** native-desktop GUI behaviour is pending manual verification (all GUI evidence is offscreen automation); the local Python 3.13.9 environment's PyQt6 DLL cannot load, so GUI evidence there is absent (disclosed, not counted as passed). GitHub Actions status: see the repository's Actions tab for current per-run results.
 
 ---
 
@@ -241,7 +241,7 @@ Seebeck Prime is released under the **MIT Licence** — see [`LICENSE`](LICENSE)
 
 ## Citation
 
-If you use Seebeck Prime in your research, please cite it using the metadata in [`CITATION.cff`](CITATION.cff) (version 1.0.0, 2026-12-14; release candidate prepared locally, public release pending) or the accompanying SoftwareX article. A permanent DOI (Zenodo) will be minted with the public release; until then, cite the local `CITATION.cff` metadata (the intended repository URL recorded there becomes active only upon publication).
+If you use Seebeck Prime in your research, please cite it using the metadata in [`CITATION.cff`](CITATION.cff) (version 1.0.0; public source repository: [github.com/mostafa-kadi/Seebeck-prime](https://github.com/mostafa-kadi/Seebeck-prime)) or the accompanying SoftwareX article. A permanent DOI (Zenodo) has not been minted; cite the repository and the `CITATION.cff` metadata.
 
 ---
 
