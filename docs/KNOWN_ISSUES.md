@@ -1,0 +1,13 @@
+# Known issues and release gates — 2026-11-26
+
+1. **Windows GUI crash verification is pending.** PyQt6 is not installed in the current execution environment, so the Qt desktop application and interactive windows could not be launched. The new renderer is headlessly tested, but Windows GUI acceptance is not yet demonstrated.
+2. **The exact user crash is not uniquely diagnosed. The new log is written to `logs/seebeck_prime.log` (or `%USERPROFILE%/Seebeck-Prime/logs/seebeck_prime.log` when needed).** There was no traceback or crash dump. Confirmed stability defects were corrected, but the exact trigger remains unconfirmed until the prior failing dataset is exercised in the Windows GUI.
+3. **Zero-skip validation is not met.** Ten tests remain skipped. Reasons include unavailable PyQt6 and benchmark measurements that are explicitly classified as physically invalid or insufficient for independent validation. These were not converted to passes or deleted.
+4. **Weighted Mobility remains unresolved.** The current estimator and the equation recorded in project documentation disagree; a primary-source derivation and suitable experimental reference were not available. No equation was silently changed.
+5. **SPB λ selection is limited to the supported preset values 0, 1 and 2.** A free-form custom scattering parameter is not exposed in the main toolbar. The SPB Lorenz workflow remains conditional on a single parabolic band and the selected scattering convention.
+6. **SPB scientific validation is incomplete.** The new pointwise Lorenz path has regression coverage, but the complete η/L/uncertainty path still requires an independent reference comparison over degenerate and non-degenerate regimes for each supported λ.
+7. **LFA uncertainty import is incomplete.** The existing importer groups replicate values and calculates standard errors, but it does not yet provide a complete explicit alias/mapping workflow for externally supplied α, Cp and density instrument uncertainties.
+8. **Covariance terms are not included** in κ uncertainty propagation. The implemented derivative expression assumes independent input uncertainties.
+9. **Plot visual appearance is not verified on Windows.** STIX MathText and DejaVu fallback are configured and headless tests pass; actual glyph appearance in the user's Windows font environment remains to be checked.
+10. **SoftwareX manuscript and Supporting Information require a final update** after all release gates, scientific comparisons and Windows GUI validation are complete.
+11. **Version 0.1.2 is a local working revision only.** No public Git commit, tag, package publication or DOI minting was performed.

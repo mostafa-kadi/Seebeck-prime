@@ -1,0 +1,15 @@
+include main.py
+include README.md
+include CHANGELOG.md
+include CONTRIBUTING.md
+include Licence.txt
+include LICENSE
+include CITATION.cff
+include THIRD_PARTY_NOTICES.md
+recursive-include docs *.md *.txt *.svg *.png
+recursive-include validation *.md *.csv *.json *.py
+recursive-include examples *.csv *.txt *.xlsx *.py *.md
+recursive-include tests *.py *.csv *.md *.json
+recursive-include manuscript/SoftwareX *.md *.tex *.bib *.docx *.pdf
+include tools/generate_equation_status_mapping.py
+include scripts/generate_golden_baseline.py

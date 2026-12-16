@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use Seebeck Prime in your research, please cite it using these metadata or the accompanying SoftwareX article."
+title: "Seebeck Prime"
+subtitle: "Open-source analysis platform for experimental thermoelectric transport properties"
+version: "1.0.0"
+date-released: "2026-12-14"
+license: MIT
+repository-code: "https://github.com/mostafa-kadi/Seebeck-prime"
+url: "https://github.com/mostafa-kadi/Seebeck-prime"
+authors:
+  - family-names: Elkady
+    given-names: "Mostafa M."
+    orcid: "https://orcid.org/0000-0001-9620-6043"
+    email: mostafa.kadi22@kyudai.jp
+    affiliation: "Interdisciplinary Graduate School of Engineering Sciences, Kyushu University"
+keywords:
+  - thermoelectrics
+  - "figure of merit"
+  - "Seebeck coefficient"
+  - "electrical conductivity"
+  - "thermal conductivity"
+  - "power factor"
+  - "single parabolic band model"
+  - "uncertainty propagation"
+abstract: >-
+  Seebeck Prime is an open-source desktop application and headless Python API
+  for experimental thermoelectric materials research. It processes measured
+  transport data (Seebeck coefficient, electrical conductivity, total thermal
+  conductivity), performs unit conversion through one unit-normalised path,
+  calculates derived properties (power factor, electronic and lattice thermal
+  conductivity, figure of merit, device efficiencies), propagates analytical
+  uncertainties, and evaluates single-parabolic-band, Hall and
+  weighted-mobility quantities (see the documented limitations in
+  docs/limitations.md), with publication-grade plotting.
+# Repository URL above is the intended publication location and becomes
+# live only upon publication; no DOI is assigned yet (add a `doi:` field
+# after Zenodo minting).

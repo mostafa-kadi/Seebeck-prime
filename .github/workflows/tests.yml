@@ -1,0 +1,222 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+# Phase 8B layout (2026-12-14):
+#  * pytest          - gating: Ubuntu + Windows x CPython 3.12/3.13.
+#  * pytest-compat   - non-gating (continue-on-error): CPython 3.14 x2 OSes,
+#                      promoted to gating only after sustained green runs.
+#  * static          - gating: ruff/mypy exact-zero gates at the pinned
+#                      versions (ruff==0.17.7, mypy==2.4.1 via requirements.txt).
+#  * wheel-smoke     - gating: build wheel, install into a fresh venv,
+#                      import + physics smoke from outside the source tree.
+# Every pytest job first proves the Qt runtime with a fail-hard smoke step
+# (no skip fallback), then runs the full suite with -rs so any skipped test
+# is visible with its reason in the log. The only expected skips anywhere
+# are the six reasoned benchmark-data skips in tests/experimental_benchmarks/.
+# Dependency freeze files are uploaded per job as reproducibility evidence;
+# runtime dependency versions are intentionally NOT pinned by this workflow
+# (pinning follows from the first green freeze evidence - decision D1).
+
+env:
+  QT_QPA_PLATFORM: offscreen
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  pytest:
+    name: pytest (${{ matrix.os }}, py${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install Qt system dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libegl1 libgl1 libglib2.0-0t64 libxkbcommon-x11-0 libdbus-1-3 libfontconfig1
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Verify Qt installation (fail hard on missing Qt libraries)
+        shell: bash
+        run: |
+          python -c "import PyQt6.QtCore as qc; print('PyQt', qc.PYQT_VERSION_STR, 'Qt', qc.qVersion())"
+          python -c "from PyQt6.QtWidgets import QApplication; app = QApplication([]); print('Qt platform:', app.platformName())"
+          python -c "from seebeck_prime.gui.main_window import ThermoelectricApp; print('ThermoelectricApp import OK')"
+      - name: Run test suite (skip reasons shown)
+        run: python -m pytest -q -rs
+      - name: Record dependency freeze
+        if: always()
+        shell: bash
+        run: python -m pip freeze > freeze.txt
+      - name: Upload dependency freeze
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deps-${{ matrix.os }}-py${{ matrix.python-version }}
+          path: freeze.txt
+          if-no-files-found: warn
+
+  pytest-compat:
+    name: pytest-compat (${{ matrix.os }}, py${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install Qt system dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libegl1 libgl1 libglib2.0-0t64 libxkbcommon-x11-0 libdbus-1-3 libfontconfig1
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Verify Qt installation (fail hard on missing Qt libraries)
+        shell: bash
+        run: |
+          python -c "import PyQt6.QtCore as qc; print('PyQt', qc.PYQT_VERSION_STR, 'Qt', qc.qVersion())"
+          python -c "from PyQt6.QtWidgets import QApplication; app = QApplication([]); print('Qt platform:', app.platformName())"
+          python -c "from seebeck_prime.gui.main_window import ThermoelectricApp; print('ThermoelectricApp import OK')"
+      - name: Run test suite (skip reasons shown)
+        run: python -m pytest -q -rs
+      - name: Record dependency freeze
+        if: always()
+        shell: bash
+        run: python -m pip freeze > freeze.txt
+      - name: Upload dependency freeze
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deps-compat-${{ matrix.os }}-py${{ matrix.python-version }}
+          path: freeze.txt
+          if-no-files-found: warn
+
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install tooling and package (editable)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -e .
+      - name: "Ruff security rules (gate: 0 findings, ruff 0.17.7)"
+        run: |
+          count=$(ruff check src --select S --output-format json \
+            | python -c "import json,sys; print(len(json.load(sys.stdin)))")
+          echo "ruff S findings: $count (gate: 0)"
+          test "$count" -eq 0
+      - name: "Mypy (gate: 0 errors, mypy 2.4.1, CR-14 resolved)"
+        run: |
+          set +e
+          output=$(mypy src --ignore-missing-imports --show-error-codes)
+          status=$?
+          set -e
+          echo "$output"
+          echo "mypy exit status: $status"
+          test "$status" -eq 0
+          count=$(printf '%s\n' "$output" | grep -c "error:" || true)
+          echo "mypy errors: $count (gate: 0)"
+          test "$count" -eq 0
+
+  wheel-smoke:
+    name: wheel-smoke (${{ matrix.os }}, py${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install Qt system dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libegl1 libgl1 libglib2.0-0t64 libxkbcommon-x11-0 libdbus-1-3 libfontconfig1
+      - name: Build wheel
+        shell: bash
+        run: python -m pip wheel . --no-deps -w dist
+      - name: Install wheel into fresh venv and smoke-test it
+        shell: bash
+        run: |
+          cat > wheel_smoke_driver.py <<'PY'
+          import os
+          import pathlib
+          import subprocess
+          import sys
+
+          SMOKE_CODE = '''
+          import os
+          os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+          import numpy as np
+          import seebeck_prime
+          from seebeck_prime.domain import calculate_pf, calculate_zt
+          assert ".wheeltest-venv" in seebeck_prime.__file__, seebeck_prime.__file__
+          S = np.array([-150e-6])
+          sigma = np.array([1e5])
+          T = np.array([300.0])
+          pf = calculate_pf(S, sigma)
+          zt = calculate_zt(pf, T, np.array([1.5]))
+          assert abs(pf[0] - 2.25e-3) < 1e-15, pf
+          assert abs(zt[0] - 0.45) < 1e-12, zt
+          from PyQt6.QtWidgets import QApplication
+          app = QApplication.instance() or QApplication([])
+          from seebeck_prime.gui.main_window import ThermoelectricApp
+          window = ThermoelectricApp()
+          window.close()
+          print("installed package:", seebeck_prime.__file__)
+          print("PF", pf[0], "ZT", zt[0], "window OK")
+          '''
+
+          root = pathlib.Path.cwd()
+          wheels = sorted((root / "dist").glob("*.whl"))
+          assert wheels, "no wheel built under dist/"
+          venv = root / ".wheeltest-venv"
+          subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True)
+          venv_python = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+          subprocess.run([str(venv_python), "-m", "pip", "install", str(wheels[0])], check=True)
+          smoke = root / ".wheeltest-cwd" / "smoke.py"
+          smoke.parent.mkdir(exist_ok=True)
+          smoke.write_text(SMOKE_CODE, encoding="utf-8")
+          env = dict(os.environ, QT_QPA_PLATFORM="offscreen")
+          subprocess.run([str(venv_python), str(smoke)], check=True, cwd=str(smoke.parent), env=env)
+          print("WHEEL SMOKE OK")
+          PY
+          python wheel_smoke_driver.py

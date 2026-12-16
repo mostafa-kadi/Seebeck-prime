@@ -1,0 +1,19 @@
+# Core dependencies
+PyQt6
+matplotlib
+numpy
+pandas
+scienceplots>=2.2.2,<3
+openpyxl
+qtawesome
+scipy
+
+# Development & test dependencies
+pytest
+pytest-cov
+black
+# Lint/type tools are pinned exactly: the CI static gates in
+# .github/workflows/tests.yml are calibrated to these versions
+# (ruff 0.17.7 / mypy 2.4.1, measured 2026-12-14).
+ruff==0.17.7
+mypy==2.4.1
